@@ -14,6 +14,7 @@ tags: [portfolio, fde-evidence, case-study, creative-intelligence, strategic-out
 
 ## 1. Executive Summary
 
+- **Standard text-based competitive tools see 51 distinct ads; temporal-video embedding analysis collapses these to ~14 productions.** Every downstream recommendation in this brief depends on that distinction. If your current tool reports the surface ad count, you are paying for the wrong number.
 - **The video library is 14-15 concepts, not 51 ads.** Visual clustering collapses 51 video ad rows into approximately 14-15 underlying productions. The rest is copy variation and audience delivery splits. [BeautyBrand-A]'s creative velocity is an illusion of media buying, not production output.
 - **One live test is running right now that answers the most important question in the account.** Pair H (ad IDs 95020211 and 95020230) is running the mechanism reframe hook ("After decades of settling...") against the social proof hook ("The viral skin-tone adapting foundation") on the same foundation demo video. Both launched simultaneously. Whichever scales in the next 48-72 hours tells you whether [BeautyBrand-A]'s core audience buys sophistication-4 mechanism copy or social validation framing. Do not launch any new foundation creative until this resolves.
 - **The highest-ROI move this week costs nothing to produce.** Cluster C ("This is how busy moms do foundation," score=91 on TOF cold traffic) has 4 copy-identical ads on 1 video with zero copy variation tested. Three hook variants on the existing video is the highest-certainty bet in the corpus.
@@ -22,7 +23,41 @@ tags: [portfolio, fde-evidence, case-study, creative-intelligence, strategic-out
 
 ---
 
-## Example Output: Strategic Recommendations Surfaced by the Pipeline
+## 2. Transferable Scaffolds
+
+These hook templates are extracted from [BeautyBrand-A]'s corpus and are portable to other brands and categories. They do not carry the mechanism claim (which is brand-specific and saturated) — only the structural pattern. Promoted to the front of the brief because for either a media buyer or an engineer reading this, these scaffolds are the most reusable, most portable artifact in the entire analysis.
+
+### Scaffold 1: The Decades-of-Settling Reframe
+**Template:** "After decades of settling for '[generic category compromise]', there's finally a better way."
+**Source:** Ad 78932354 (75 days, score=91 control). Morning A2 archetype.
+**Why it works:** Collapses every prior failed purchase into a single universal grievance. "Close enough" in quotes weaponizes the prospect's own internal resignation language. The reframe ("finally a better way") implies proof without naming it — opens a curiosity gap the body closes.
+**Portable to:** Any category with chronic repeated purchase failure (protein powder that doesn't mix, sunscreen that leaves white cast, earbuds that fall out, skincare that causes breakouts, coffee that's never right until this one). Works at sophistication 3-4. Requires a mechanism that genuinely resolves the stated compromise.
+**Risk:** "Finally a better way" creates an expectation of mechanism disclosure. If the body delivers generic benefit claims rather than a specific mechanism, the promise-delivery gap undermines conversion.
+
+### Scaffold 2: I Thought [Category] Was Over For Me At [Age]
+**Template:** "I Thought [Activity/Category] Was Over For Me At [Specific Age]"
+**Source:** Ad 84968078 (47 days). Morning A4 archetype.
+**Why it works:** Age specificity (Hopkins move) qualifies the audience in the first 8 words — only the right prospect reads past the hook. The "I Thought" opener externalizes the resignation to the speaker, inviting the reader to recognize their own resignation without feeling accused. The revelation structure (I thought X, then I discovered Y) is the minimal viable story arc.
+**Portable to:** Collagen at 40, dating at 50, fitness at 60, lipstick at 65, jeans at 35, running at 55, learning new skills at 45. The age-specific version is strongest. The life-event version ("After Three Kids," "After Chemo") generalizes the trigger without the age qualifier.
+**Risk:** Wrong age bracket self-excludes the audience. Test multiple ages to find the resonant trigger, not just the most demographic-obvious one.
+
+### Scaffold 3: I Thought I Had to [Expensive/Painful Incumbent]...
+**Template:** "I thought I had to [expensive or painful established alternative]..."
+**Source:** Ad 79541429 (71 days). Morning A3 archetype.
+**Why it works:** The trailing ellipsis is an open loop. The hook grants the prospect's own research ("you already looked into this") and redirects without dismissing the alternative. It positions the product as something the prospect would have found on their own if they'd known where to look.
+**Portable to:** Any category with a dominant, expensive, or painful incumbent that the prospect has already considered: LASIK, braces, therapy, personal training, root canal, microblading, Botox, acupuncture. The hook only works if the prospect has genuinely researched the named alternative — if they haven't, the hook creates no recognition.
+**Risk:** If the named alternative is unknown to the target audience, the hook creates confusion rather than recognition. The false-solution must already be in the prospect's consideration set.
+
+### Scaffold 4: This Is How [Persona Identity Group] Do [Category Task]
+**Template:** "This is how [persona group they already ARE] do [universal category activity]"
+**Source:** Ad 94107397 (7 days, score=91 TOF). Morning A7 archetype (new in this run).
+**Why it works:** Identity-frame hooks work because they reference who the prospect already is (moms, not aspirational moms) and imply insider knowledge ("how they do it"). The "how" implies there is a method the prospect doesn't know. It works at TOF because the persona recognition stops the scroll before any mechanism claim is needed.
+**Portable to:** "This is how nurses do skincare," "This is how flight attendants stay hydrated," "This is how teachers do meal prep," "This is how runners do recovery." Works best when the persona has a visible, recognized daily constraint (time, physical demand, environmental exposure).
+**Risk:** Fails if the persona is aspirational (who they want to be) rather than who they are. Fails if the implied method is too obvious ("this is how athletes drink water").
+
+---
+
+## 3. Example Output: Strategic Recommendations Surfaced by the Pipeline
 
 *The following recommendations are an example of the pipeline's strategic output. They illustrate the kind of decision-grade synthesis the system produces — concrete test designs derived from cluster analysis, archetype-survivability scoring, and creative-volume diagnostics. Presented here as portfolio illustration, not live client advice.*
 
@@ -40,6 +75,8 @@ Ranked by expected impact and zero-to-low production cost.
 **Why this is the top pick:** Score=91 at TOF (cold traffic, not retargeting) means this creative earns its place at the top of the funnel. Persona hooks at TOF that score 91 are rare — [BeautyBrand-A]'s entire BOF machine scores 91 only because it's running to a warm audience. This is cold traffic at 91. Copy variation on a proven TOF asset is the highest-certainty bet with zero creative spend.
 
 **Setup:** Duplicate the ad set. Swap only the hook text. Run 3 variants simultaneously against the same cold audience segment. Read winner at 500+ impressions per variant.
+
+**Pipeline note:** the on-demand AAA-method generator can author all three variants directly into the `creative_briefs` table — same engine that produced this brief closes the loop into draft assets. One-variable-change rule (hook OR copy OR CTA, never both) is enforced at the generation prompt to preserve test interpretability.
 
 ---
 
@@ -71,7 +108,7 @@ Ranked by expected impact and zero-to-low production cost.
 
 ---
 
-## 3. Live Tests in Progress
+## 4. Live Tests in Progress
 
 ### Pair H — Mechanism Reframe vs. Social Proof (the most important test in the account)
 
@@ -91,7 +128,7 @@ Morning's analysis established "After decades of settling..." as the brand's onl
 
 ---
 
-## 4. Audience and Psychological Frame
+## 5. Audience and Psychological Frame
 
 ### The six segments (all competitor-frame proxy — no VOC data available)
 
@@ -137,7 +174,7 @@ The implication for sophistication levels: [BeautyBrand-A] operates primarily at
 
 ---
 
-## 5. Production Operations Read
+## 6. Production Operations Read
 
 ### The true creative inventory
 
@@ -166,7 +203,7 @@ The gap is not in urgency creative (saturated, [BeautyBrand-A] owns it). The gap
 
 ---
 
-## 6. Underinvestment Lanes
+## 7. Underinvestment Lanes
 
 ### Lane 1: Mature-skin video depth (A4)
 
@@ -196,40 +233,6 @@ A5 (Beauty Expert Tests Top 5 Foundations) uses LEARN_MORE as the CTA — the on
 
 ---
 
-## 7. Transferable Scaffolds
-
-These hook templates are extracted from [BeautyBrand-A]'s corpus and are portable to other brands and categories. They do not carry the mechanism claim (which is brand-specific and saturated) — only the structural pattern.
-
-### Scaffold 1: The Decades-of-Settling Reframe
-**Template:** "After decades of settling for '[generic category compromise]', there's finally a better way."
-**Source:** Ad 78932354 (75 days, score=91 control). Morning A2 archetype.
-**Why it works:** Collapses every prior failed purchase into a single universal grievance. "Close enough" in quotes weaponizes the prospect's own internal resignation language. The reframe ("finally a better way") implies proof without naming it — opens a curiosity gap the body closes.
-**Portable to:** Any category with chronic repeated purchase failure (protein powder that doesn't mix, sunscreen that leaves white cast, earbuds that fall out, skincare that causes breakouts, coffee that's never right until this one). Works at sophistication 3-4. Requires a mechanism that genuinely resolves the stated compromise.
-**Risk:** "Finally a better way" creates an expectation of mechanism disclosure. If the body delivers generic benefit claims rather than a specific mechanism, the promise-delivery gap undermines conversion.
-
-### Scaffold 2: I Thought [Category] Was Over For Me At [Age]
-**Template:** "I Thought [Activity/Category] Was Over For Me At [Specific Age]"
-**Source:** Ad 84968078 (47 days). Morning A4 archetype.
-**Why it works:** Age specificity (Hopkins move) qualifies the audience in the first 8 words — only the right prospect reads past the hook. The "I Thought" opener externalizes the resignation to the speaker, inviting the reader to recognize their own resignation without feeling accused. The revelation structure (I thought X, then I discovered Y) is the minimal viable story arc.
-**Portable to:** Collagen at 40, dating at 50, fitness at 60, lipstick at 65, jeans at 35, running at 55, learning new skills at 45. The age-specific version is strongest. The life-event version ("After Three Kids," "After Chemo") generalizes the trigger without the age qualifier.
-**Risk:** Wrong age bracket self-excludes the audience. Test multiple ages to find the resonant trigger, not just the most demographic-obvious one.
-
-### Scaffold 3: I Thought I Had to [Expensive/Painful Incumbent]...
-**Template:** "I thought I had to [expensive or painful established alternative]..."
-**Source:** Ad 79541429 (71 days). Morning A3 archetype.
-**Why it works:** The trailing ellipsis is an open loop. The hook grants the prospect's own research ("you already looked into this") and redirects without dismissing the alternative. It positions the product as something the prospect would have found on their own if they'd known where to look.
-**Portable to:** Any category with a dominant, expensive, or painful incumbent that the prospect has already considered: LASIK, braces, therapy, personal training, root canal, microblading, Botox, acupuncture. The hook only works if the prospect has genuinely researched the named alternative — if they haven't, the hook creates no recognition.
-**Risk:** If the named alternative is unknown to the target audience, the hook creates confusion rather than recognition. The false-solution must already be in the prospect's consideration set.
-
-### Scaffold 4: This Is How [Persona Identity Group] Do [Category Task]
-**Template:** "This is how [persona group they already ARE] do [universal category activity]"
-**Source:** Ad 94107397 (7 days, score=91 TOF). Morning A7 archetype (new in this run).
-**Why it works:** Identity-frame hooks work because they reference who the prospect already is (moms, not aspirational moms) and imply insider knowledge ("how they do it"). The "how" implies there is a method the prospect doesn't know. It works at TOF because the persona recognition stops the scroll before any mechanism claim is needed.
-**Portable to:** "This is how nurses do skincare," "This is how flight attendants stay hydrated," "This is how teachers do meal prep," "This is how runners do recovery." Works best when the persona has a visible, recognized daily constraint (time, physical demand, environmental exposure).
-**Risk:** Fails if the persona is aspirational (who they want to be) rather than who they are. Fails if the implied method is too obvious ("this is how athletes drink water").
-
----
-
 ## 8. Anti-Patterns to Avoid
 
 These are patterns extracted from [BeautyBrand-A]'s corpus. Avoid both copying them and triggering the same failure modes.
@@ -247,7 +250,7 @@ Pair G: "FINAL 287 BOTTLES" ran 7 days, then the same video relaunched 6 days la
 439/448 ads use SHOP_NOW. The only non-SHOP_NOW ads (9 total) are the A5 editorial format, which requires a consideration-stage funnel path. A brand with no LEARN_MORE, no content-bridge CTA, and no awareness-stage creative cannot run cold traffic at meaningful scale — it can only retarget warm audiences. This is a funnel architecture problem, not a creative problem.
 
 **5. Repeating specificity numbers across 13+ days**
-"FINAL 287 BOTTLES" (19 ads over 13+ days) and "847 Orders in Last Hour" (17 ads). The Hopkins specificity principle — specific numbers feel real — requires the number to be novel on each impression. Running the same specific number repeatedly transforms it from a real signal into a brand pattern. The prospect's attention system flags "287 bottles" as a format signal (this is an ad) rather than an information signal (this is genuinely almost sold out).
+"FINAL 287 BOTTLES" (19 ads over 13+ days) and "847 Orders in Last Hour" (17 ads). The Hopkins specificity principle — specific numbers feel real — requires the number to be novel on each impression. Running the same specific number repeatedly transforms it from a real signal into a brand pattern. The prospect's attention system flags "287 bottles" as a format signal (this is an ad) rather than an information signal (this is genuinely almost sold out). **This pattern lands in the `anti_sale_headline_as_hook` cluster, validated on a 507-ad backfill at −17.3 score lift / 9.7% winner rate — a 90.3%-probability loser at intake.** The pattern detection engine alerts on this signature in real time.
 
 **6. Entering the color-adapting foundation mechanism claim directly**
 The "color-changing formula adapts to YOUR unique skin tone" mechanism claim appears in ~50+ ads over the past 90 days. [BeautyBrand-A] has saturated this claim at scale. A competitor entering with the same mechanism fights an entrenched position with no copy differentiation. The steal value from [BeautyBrand-A]'s corpus is the hook scaffold (A2, A4, A7) — not the mechanism claim.
@@ -269,7 +272,7 @@ This test was 1 day active at corpus pull time. The mechanism reframe hook vs. s
 A5 (Beauty Expert Tests) uses LEARN_MORE — the only editorial advertorial format in the corpus. If the click-through rate on LEARN_MORE ads materially exceeds SHOP_NOW for consideration-stage traffic (as advertorial research generally suggests), this is a funnel format worth building out with a clinical-authority upgrade (dermatologist vs. "beauty expert"). Without conversion data from the landing page, this is a hypothesis.
 
 **Q5: Are the null performance scores on A4's "Foundation Was Over For Me At 52" (84968078, 84967847) a GetHookd data gap or a genuine zero-delivery signal?**
-47 days active with null score could mean: (a) GetHookd doesn't have delivery data for this date range, (b) the ads are paused or had very low spend, (c) the format is image/static and the video embedding check missed it. If (a), it's a data gap and the ad may be performing. If (b) or (c), it confirms underinvestment. The answer changes the priority order for A4 production decisions.
+47 days active with null score could mean: (a) GetHookd doesn't have delivery data for this date range, (b) the ads are paused or had very low spend, (c) the format is image/static and the video embedding check missed it. If (a), it's a data gap and the ad may be performing. If (b) or (c), it confirms underinvestment. The answer changes the priority order for A4 production decisions. **Base-rate note:** a 47-day active run with null score is far more likely a GetHookd data-capture gap than zero conversions — direct-response brands kill losers fast, and no operator sustains 47 days of spend on a true zero. Treat null + long-active as a measurement problem, not a performance problem, until proven otherwise.
 
 **Q6: What is the click-through-to-purchase conversion rate differential between the POV identity hook and the mechanism reframe hook in the BOF urgency cluster?**
 Three hook variants run simultaneously in A6: (a) "POV: You stop buying 6 foundations a year..." (identity frame, soph-3), (b) "Every spring you buy a new foundation..." (pattern interrupt, soph-3), (c) "847 Orders in Last Hour" (social proof urgency, soph-2). Morning's analysis identified the POV hook as the most sophisticated variant. If the POV hook has a materially higher conversion rate at identical CPM, it suggests the audience can absorb more sophistication in the BOF stage than the brand is running. That would shift the production priority toward more sophistication-4 BOF copy, not just more urgency variants.
