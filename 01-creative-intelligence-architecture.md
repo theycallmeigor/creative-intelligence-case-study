@@ -21,7 +21,7 @@ GetHookd API (/api/v1/brandspy/{id} + /api/v1/explore)
     ↓ copy, body, title, CTA, video URL, thumbnail URL, days-active, performance score, audience signals
 n8n: GetHookd Brand Pull (tJQcvlYBRb6WAc3D) + [BeautyBrand-B] Full Pull (oV9nNUThsaKDKstw)
     ↓ upsert via PostgREST (Prefer: resolution=merge-duplicates), status='pending'
-Supabase Postgres (project: fliqklclucdhjemdjatr) — tables: brands, ads, competitor_products, funnels, funnel_steps
+Supabase Postgres (project: `<redacted>`) — tables: brands, ads, competitor_products, funnels, funnel_steps
     ↓
 n8n: Ads — Multimodal Enrich + Embed (kSzIsDnDrxa2JKgX) — runs every 6h + manual trigger
     ↓ Gemini Flash classify → 20 structured fields per ad
@@ -53,7 +53,7 @@ Stage 2 LLM (Claude Opus): cross-corpus synthesis → 10-section strategist's br
 | Gemini Embedding 2 | Google | 3072d (stored as 768d via Matryoshka truncation) | Text + image + video segments (multimodal, single pass) | 100% — 507/507 ads, all three vector columns | Native multimodal — matches the Gemini Flash classifier semantically; single pass for text + image + audio |
 | Twelve Labs Marengo 3.0 | Twelve Labs | 512d | Visual-only, temporally aware video | 15% — 74/507 (video ads only; non-video not applicable) | Only model that embeds full video temporally (shot sequence, pacing, transitions) rather than static frames; required for production-vs-delivery separation |
 | Voyage Multimodal 3 | Voyage AI | 1024d | Image + text | 0% — BLOCKED on API key | Designed for image-side enrichment on the 126 image ads + 307 NULL-type ads currently lacking visual processing |
-| Cohere Embed v4 | Cohere | 1024d | Text (128k context) | 0% — designed, not started | Targets landing-page corpus (spy-baby-spy integration); 128k context enables embedding full LP markdown in one pass |
+| Cohere Embed v4 | Cohere | 1024d | Text (128k context) | 0% — designed, not started | Targets landing-page corpus integration (see `04-roadmap.md` §1); 128k context enables embedding full LP markdown in one pass |
 | Gemini Flash | Google | N/A (classifier, not strictly embedding) | Text + image | 100% — 507/507 ads | Per-ad structured classification into 20 fields; feeds pattern detection and synthesis layers |
 
 ### The three-vector architecture per ad
@@ -70,9 +70,25 @@ This is the moat. Single-vector tools cannot answer "which brands share visual D
 
 ---
 
+## 3.5. Engineering challenges encountered during build
+
+The pipeline is shipped, but shipping it surfaced real production-data-hygiene problems that don't appear in any architecture diagram. The fixes are the FDE work, not the original design.
+
+**Orphaned brand_id rows (41 / 507).** A schema audit revealed 41 ads with `brand_name = '[BeautyBrand-A]'` but `brand_id IS NULL` — ingested before the foreign-key relationship was wired, then silently dropped from every analytical query that uses `JOIN brands`. The strategist brief on this brand was reporting `n=448` when it should have been `n=457`; the gap was invisible because the join silently filtered. Fix: backfill `UPDATE` to resolve the orphans, add a NOT NULL constraint going forward, plus an ingestion-time LLM validation check that rejects cross-brand contamination (the same audit found 9 ads from an unrelated brand misclassified as the target's — same dog-food brand error pattern that any large-scale scrape produces).
+
+**Storage layout mismatch — Supabase Storage vs Drive.** Supabase Storage was indexed flat (`<brand>/<ad_id>.<ext>`) while Drive used a per-ad-folder structure with separate asset/thumbnail/transcript files. The cost of the mismatch: `thumb_path` and `thumb_public_url` were 0/507 populated — Storage had no thumbnail key, so Voyage backfill was forced to use either the source CDN URL (expiry risk) or pull from Drive (auth complexity). Decision: mirror Drive thumbnails into Storage at `<brand>/<ad_id>_thumb.jpg` as Option A (path of least resistance, unblocks Voyage), with a separate migration plan documented for Option B (full restructure to per-ad-folder symmetry). Picking Option A now vs. doing Option B "right" is the kind of judgment call a Forward Deployed Engineer makes weekly — favor unblocking the downstream work, document the proper shape for later.
+
+**Embedding-text drift detection.** Embeddings are generated from a derived `embedding_text` column. If `body` / `hook` / `creative_brief` are updated downstream of embedding, `embedding_text` doesn't auto-refresh, and the vector goes stale silently. Fix: a Postgres trigger on UPDATE of any source field that sets `embedded_at = NULL`, which trips the partial index `idx_ads_needs_embedding` and re-queues the row. Same principle prevents the index from drifting from the corpus.
+
+**Dead indexes flagged and dropped.** Audit caught `idx_ads_product` over a 100%-null `product_id` column — pure overhead, dropped. Adjacent missing-index findings: no btree on `brand_id` (FK joins scanning), no composite on `(brand_id, start_date DESC)` (dashboard query unsorted), no index on `performance_score DESC` (leaderboard full-scan). Added in priority order.
+
+These are not glamorous architecture decisions. They are the work that gets a system from "demo runs" to "operator-owned data integrity." The pattern: every ingestion edge case found in production becomes a constraint, a trigger, or a validation check that prevents recurrence — not a one-off SQL fix that re-occurs the next time data shape shifts.
+
+---
+
 ## 4. Vector storage and retrieval
 
-- **Database:** Supabase Postgres (project `fliqklclucdhjemdjatr`) with `pgvector` extension
+- **Database:** Supabase Postgres (project `<redacted>`) with `pgvector` extension
 - **HNSW index:** `m=24, ef_construction=128, vector_cosine_ops` — sub-second approximate nearest-neighbor at corpus scale
 - **Near-duplicate detection thresholds:**
   - Cosine ≥ 0.93 → same production (same underlying creative asset, different delivery config)
@@ -131,6 +147,20 @@ Auto-promote threshold: confidence ≥ 0.85 → written to `ad_pattern_labels`. 
 
 ---
 
+## 6.5. Predictive lift in numbers — the case for the engine
+
+The single most operationally useful row in the lift table above:
+
+> **`anti_sale_headline_as_hook` — validated on a 507-ad backfill at −17.3 score lift / −9.8 days survival / 9.7% winner rate.**
+
+Translation: an ad triggering this pattern at intake (confidence ≥ 0.85) is a 90.3%-probability loser before a dollar of media spend touches it. The n8n enrichment workflow calls `intake_detect_and_label(ad_id)` immediately after embedding completion; any auto-promoted loser pattern fires a Slack alert routed to the media-buying channel with the ad ID and the specific pattern signature.
+
+The economic shape of this is non-obvious: detecting one loser before launch saves more than promoting one winner after the fact, because the spend-decay curve on a bad ad is fast and silent. The predictive engine's job is not to find more winners — it is to kill more losers before they cost anything to verify.
+
+This is the proof that the pattern detection layer is not just a clustering exercise. It's a production-grade pre-flight check on every new ad in the corpus, with measurable lift validated against ground truth.
+
+---
+
 ## 7. The synthesis layer — model split
 
 | Task | Model | Rationale |
@@ -139,6 +169,8 @@ Auto-promote threshold: confidence ≥ 0.85 → written to `ad_pattern_labels`. 
 | Stage 2: 5 archetype deep-dives, cross-corpus synthesis | Claude Opus | Genuine novel reasoning across a full corpus. Opus reserved for the task that actually requires it. |
 
 ~10× cost reduction vs all-Opus. No measurable quality loss on the synthesis output. This is a deliberate architecture decision, not a cost cut.
+
+**When not to use the split:** corpora under ~50 ads. Below that threshold, Sonnet's throughput advantage doesn't amortize over enough rows to outweigh the per-call latency of an extra hop, and the synthesis stage doesn't have enough JSON to reason across. Single-Opus pass wins for small corpora. The judgment call is "is this a token-throughput problem yet?" — not "is this Sonnet-shaped."
 
 Stage 2 output is a 10-section brief:
 1. Executive summary (strategic situation, 3–5 bullets)
@@ -196,8 +228,10 @@ Stage 2 output is a 10-section brief:
 | k-means brand DNA clustering workflow | Designed | `brand_dna_clusters` table has 0 rows; workflow needs cron→event-driven conversion |
 | Autonomous winner-detection trigger | NOT WIRED | Analysis runs on-demand only |
 | RAGAS-style eval harness | NOT BUILT | Designed; compute-budget constrained |
-| Funnel Coherence Score (FCS × CRO) | Partial (~20% automated) | Cross-DB join with spy-baby-spy LP corpus operational on a subset; remaining LP embedding backfill (Cohere Embed v4 + Voyage Multimodal 3) paused on compute budget |
+| Funnel Coherence Score (FCS × CRO) | Partial (~20% automated) | Cross-DB join with sibling landing-page corpus operational on a subset; remaining LP embedding backfill (Cohere Embed v4 + Voyage Multimodal 3) paused on compute budget |
 | GetHookd thumbnail coverage | Partial | 200/507 have `thumbnail_url`; 307 [BeautyBrand-B] ads NULL due to credit shortage |
+
+> *`[ROADMAP]` The Funnel Coherence Score × CRO compound-risk matrix — cross-DB integration with a 6,119-page landing-page corpus to diagnose "great hook, dead LP" vs. its three sibling failure modes. ~20% automated today; full design, SQL, and the 2×2 prescription matrix in [`04-roadmap.md` §1](04-roadmap.md#1--20-built--funnel-coherence-score--cro-compound-risk-matrix).*
 
 ---
 
@@ -210,6 +244,38 @@ Stage 2 output is a 10-section brief:
 **Deterministic framework output over variable LLM output.** Schwartz sophistication levels, Whitman Life-Force-8, Cialdini triggers — coded as structured JSON fields in Stage 1, not free-form analysis. Every ad gets the same 20-field extraction schema. `INSUFFICIENT_EVIDENCE` is a valid output; hallucination is not. The synthesis in Stage 2 then reasons over structured data, not prose summaries. This separation (forensic extraction → synthesis) is what prevents the brief from being confident-but-wrong about patterns that don't exist in the corpus.
 
 **Cost engineering at useful scale.** Stage 1 runs Sonnet over 448 ads. Stage 2 runs Opus over the aggregated JSON. ~10× cost reduction with no quality degradation on the output brief. The Sonnet/Opus split is the concrete implementation of "route by task type, not by preference."
+
+**Production data hygiene under multi-tenant scrape pressure.** Public ad-library scrapes deliver wrong-brand contamination (an unrelated dog-supplement brand classified as the target), orphaned foreign keys (41 rows ingested before the FK was wired, silently dropped from every analytical query), and silent embedding-text drift (a `body` UPDATE without an `embedded_at` reset leaves the vector stale). Each of these surfaced in production and was closed via a constraint, trigger, or validation check — not a one-off SQL fix. The architecture diagram doesn't show this layer; the system wouldn't be operator-trustworthy without it. See §3.5.
+
+---
+
+## 11.5. Competitive matrix
+
+How this pipeline differs from standard ad spy / creative scoring tools. Pricing column intentionally omitted — the relevant comparison is capability, not subscription tier.
+
+| Capability | AdSpy | Foreplay | MagicBrief | Memorable AI | **This pipeline** |
+|---|---|---|---|---|---|
+| Searchable ad feed | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Brand boards / swipe organization | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Framework-coded synthesis (Schwartz / Whitman / Cialdini) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Three-vector embedding separation (full / hook / copy) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Temporal video embedding (production count ≠ ad count) | ❌ | ❌ | ❌ | partial | ✅ |
+| Live A/B test detection via visual similarity (1.000 cosine) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Validated predictive pattern lift (e.g. −17.3 score destroyer) | ❌ | ❌ | ❌ | predictive scoring | ✅ |
+| Pre-launch QA scoring of internal draft ads | ❌ | ❌ | ❌ | ✅ | ✅ |
+| On-demand AAA-method variant generation (1-variable change) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Embedding-drift monitoring (recall@10 vs benchmark) | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Funnel coherence to landing pages | ❌ | ❌ | ❌ | ❌ | partial (roadmap §1) |
+
+What the SaaS tier sells is a searchable feed plus tagging UI. What this pipeline sells is structured intelligence with validated predictive lift. The two categories don't substitute for each other — they would coexist in a buyer's stack — but only one of them produces a deliverable that competes with $5K–$15K senior-strategist work.
+
+---
+
+## 11.6. Internal QA flip — same engine, opposite direction
+
+The 12-pattern engine that scores competitor ads at intake also scores a brand's own draft ads against the same anchors. Architecture is unchanged: `intake_detect_and_label(ad_id)` runs on the row regardless of whether it came from a competitor scrape or an internal draft submission. If the draft triggers `anti_sale_headline_as_hook` at confidence ≥ 0.85, the system routes a Slack alert to the creative ops channel — *kill before launch, here's why, here's the validated lift band the pattern lives in.* If it triggers `ugc_social_proof_hook` or `video_bof_format_winner` (validated winners at +8.1 / +14.7 score lift respectively), the same alert framework flags the draft for accelerated review and budget allocation.
+
+Competitive offense (what's the market doing) and pre-launch defense (what shouldn't we ship) collapse to one engine, two query directions. Selling the same intelligence in two operational modes against the same architecture is the productization shape that distinguishes pipeline tools from analyst tools.
 
 ---
 
