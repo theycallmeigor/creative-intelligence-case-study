@@ -1,23 +1,70 @@
-# Creative Intelligence Pipeline — Architecture Case Study
+# Creative Intelligence Pipeline — Case Study
 
-## What this is
+> A delivered client engagement: a multi-vendor embedding stack + a marketing-frameworks layer that turns a competitor's public Meta ad library into a decision-grade creative strategy brief. Two brands processed end-to-end (n=448, n=50; total 507 ads). Multi-tenant architecture currently managing 4 active + 1 paused brand tenants, 1,087 ads under management, with 247 winner alerts dispatched in a single 24-hour cycle. Built solo for a paying operator over ~2 months.
+>
+> Output is a 10-section strategist's brief — the deliverable a senior creative strategist charges $5,000–$15,000 for and takes 1–2 weeks to produce. Pipeline produces it in ~2 hours of wall-clock time at ~$3 of API cost. Cost compression: **2,000–5,000×**.
 
-A delivered client engagement: a multi-vendor embedding stack combined with a marketing-frameworks layer that turns a competitor's public Meta ad library into a decision-grade creative strategy brief.
-
-The pipeline ingests a competitor's full ad corpus via GetHookd API, enriches every ad with multimodal embeddings (Gemini Embedding 2, Twelve Labs Marengo 3.0) and Gemini Flash classification, scores each ad against a 12-pattern predictive engine validated against real performance data, clusters brand DNA via k-means + MMR diversification, and synthesizes the entire corpus through a two-stage Claude pipeline (Sonnet for forensic extraction, Opus for cross-corpus synthesis) coded against Schwartz, Whitman, Cialdini, and 5 Lightbulbs frameworks.
-
-The output is a 10-section strategist's brief — the deliverable a senior creative consultant charges $5,000–$15,000 for and takes 1–2 weeks to produce — generated in approximately 2 hours of wall-clock time and ~$3 of API cost. Two brands have been processed end-to-end (n=448, n=50; total corpus 507 ads). The system supports 5 brand tenants (4 active, 1 paused) with per-brand clustering, generation rules, and pull tiers.
-
-Build time: approximately 2 months. The cost compression achieved is 2,000–5,000×.
-
-## Artifacts in this repository
-
-**[`01-creative-intelligence-architecture.md`](01-creative-intelligence-architecture.md)** — Full technical architecture brief. Covers the end-to-end data flow, the three-vector embedding architecture (full ad, hook, copy), vector storage and drift monitoring, the marketing-frameworks layer, pattern detection engine, synthesis model split rationale, generation layer, multi-tenancy design, and an honest shipped-vs-pending-vs-experimental status table.
-
-**[`02-case-study-beautybrand-a-visual-scan.md`](02-case-study-beautybrand-a-visual-scan.md)** — Sanitized case study showing the visual-embedding output layer. The standout finding: 51 video ad rows in the database collapse to approximately 14–15 underlying productions via Marengo cosine similarity. A 120-ad burst that appears as aggressive creative saturation resolves to 2 video assets running 14 ad IDs with copy variants and audience delivery splits. This distinction — creative production count vs. delivery operations — is only visible through temporal video embeddings.
-
-**[`03-case-study-beautybrand-a-strategic-brief.md`](03-case-study-beautybrand-a-strategic-brief.md)** — Sanitized strategic brief showing the decision-grade synthesis output. Includes the executive summary, concrete test recommendations with zero-production-cost copy variants, live A/B test identification, archetype survivability scoring, production operations read, underinvestment lane analysis, transferable hook scaffolds, and anti-patterns extracted from the corpus.
+> **Standard text-based ad spy tools report 51 distinct ads; temporal video embeddings reveal 14–15 underlying productions. That gap is the entire moat.**
 
 ---
 
-Brand and product names anonymized; verbatim ad copy preserved as-is (sourced from public Meta Ad Library). Built by Igor Dviniatin — open to Forward Deployed Engineer / Solutions Engineer roles. Contact: igor@idvin.co, linkedin.com/in/igordvin.
+## Two ways to read this repo
+
+This repository serves two audiences. Both reach the same files, in different orders.
+
+### 👉 If you operate an ecommerce brand
+
+You want to know what the deliverable looks like, what it diagnoses that nothing else does, and what you'd pay for if you ran this against your category.
+
+1. **[`03-case-study-beautybrand-a-strategic-brief.md`](03-case-study-beautybrand-a-strategic-brief.md)** — the actual deliverable. Free Money tests, transferable hook scaffolds, underinvestment lanes, live A/B test detection, anti-patterns.
+2. **[`02-case-study-beautybrand-a-visual-scan.md`](02-case-study-beautybrand-a-visual-scan.md)** — the visual-embedding analysis that powers it. 51 ad rows → 14–15 productions. This is what your current ad-spy tool cannot see.
+3. **[`01-creative-intelligence-architecture.md`](01-creative-intelligence-architecture.md)** §11.5 — competitive matrix vs. AdSpy / Foreplay / MagicBrief / Memorable AI.
+4. **[`04-roadmap.md`](04-roadmap.md)** §1 — the Funnel Coherence Score × CRO compound-risk matrix. The reason you wouldn't pay for an ad-spy tool and a CRO audit under two separate engagements.
+
+### 👉 If you're an engineering hiring manager (FDE / Solutions Engineer / Solutions Architect)
+
+You want to evaluate systems judgment: cross-vendor integration, production data hygiene, eval discipline, honest scoping of shipped vs. designed work.
+
+1. **[`01-creative-intelligence-architecture.md`](01-creative-intelligence-architecture.md)** — full architecture brief. Three-vector embedding separation, HNSW tuning, Sonnet/Opus model routing with explicit when-not-to-use, drift-monitoring discipline (recall@10 vs. 49-pair benchmark), production-data-hygiene engineering challenges encountered during build (§3.5), the pattern detection engine's validated lift table (§6, §6.5), and the §11 honest read on what's hard.
+2. **[`02-case-study-beautybrand-a-visual-scan.md`](02-case-study-beautybrand-a-visual-scan.md)** — output of the multimodal embedding stack. Live A/B test detection at 1.000 cosine similarity. Production count vs. delivery operations distinction.
+3. **[`03-case-study-beautybrand-a-strategic-brief.md`](03-case-study-beautybrand-a-strategic-brief.md)** — downstream synthesis quality. What the two-stage LLM (Sonnet for forensic JSON extraction, Opus for cross-corpus reasoning) actually produces.
+4. **[`04-roadmap.md`](04-roadmap.md)** — what's designed but not built. Cross-DB FCS × CRO integration as the headline item. Tagged status markers (✅ partial / 🟡 designed / 🔴 not started) on every item. This file is the honesty filter.
+
+---
+
+## What this repo is meant to prove about the builder
+
+- **Cross-system integration under real constraints.** Composing four different embedding spaces (768d Gemini text+multimodal, 512d Marengo video, 1024d Voyage image, 1024d Cohere LP) at query time. Cross-DB joins via Postgres FDW between two sibling Postgres stacks on different hosts. Federation-vs-ETL judgment calls made on the basis of data-freshness needs.
+- **Production data hygiene as engineering work, not architecture work.** Orphaned foreign keys, storage layout mismatches between Drive and Supabase, embedding-text drift triggers, dead indexes — surfaced in production and closed with constraints, triggers, and validation checks. The architecture diagram doesn't show this layer; the system wouldn't be operator-trustworthy without it. See §3.5 of `01`.
+- **Eval discipline.** Embedding-drift monitoring with weekly recall@10 measurements against a 49-pair hand-curated benchmark, plus an `INSUFFICIENT_EVIDENCE` discipline at the LLM-extraction layer that prevents the brief from being confident-but-wrong.
+- **Cost engineering at useful scale.** Sonnet/Opus model split for ~10× cost reduction with no measurable quality loss. Honest discussion of when *not* to use the split (corpora < ~50 ads).
+- **Multi-tenant productization.** 5 brand tenants in schema, per-tenant clustering and generation rules, tier-based pull cadence (`full_pull / daily_delta / weekly_sweep / paused`). The same engine that scores competitor ads runs inward as pre-launch QA on a brand's own drafts.
+
+---
+
+## Honest economics
+
+| Item | Cost per brand-run |
+|---|---|
+| Total API spend | ~$3 |
+| Wall-clock time | ~2 hours |
+| Build time | ~2 months solo |
+| Baseline (senior strategist) | $5K–$15K / 1–2 weeks |
+| **Cost compression** | **2,000–5,000×** |
+
+Full breakdown in [`01-creative-intelligence-architecture.md`](01-creative-intelligence-architecture.md) §12.
+
+---
+
+## Sanitization note
+
+Brand and product names anonymized — `[BeautyBrand-A]` is the client's primary brand competitor, `[BeautyBrand-B]` is a secondary brand. Verbatim ad copy preserved as-is (sourced from the public Meta Ad Library). Supabase project identifiers and the sibling landing-page-corpus repository name are redacted.
+
+---
+
+## Contact
+
+Built by **Igor Dviniatin** — open to **Forward Deployed Engineer / Solutions Engineer / Solutions Architect / Implementation Engineer** roles, and selective implementation contracts.
+
+📧 igor@idvin.co
+🔗 linkedin.com/in/igordvin
