@@ -11,6 +11,8 @@ tags: [portfolio, fde-evidence, case-study, creative-intelligence]
 
 > **Scope:** n=448 ads (9 PetLab Co. dog ads dropped from raw 457). Competitor-frame intelligence only — all pain point, persona, and mechanism fields sourced from [BeautyBrand-A]'s own ad copy, not verified customer voice. VOC sections marked INSUFFICIENT EVIDENCE per prompt rules. Visual embedding data (Marengo 3.0, 512-dim) applied to 51 of 448 video ads. Images (99 ads) and unset media_type (298 ads) are text-only; visual sections tag these as INSUFFICIENT EVIDENCE — visual data unavailable for static images and unclassified media.
 
+> **Acronyms used throughout:** **TOF / MOF / BOF** = Top / Middle / Bottom of Funnel — cold acquisition vs. warm consideration vs. retargeting/closing. A brand running "76% BOF with no TOF refill pipeline" is harvesting retargeted audiences but not acquiring new cold traffic — when the retargetable pool saturates, the conversion funnel collapses.
+
 ---
 
 ## Data Quality
@@ -30,7 +32,7 @@ tags: [portfolio, fde-evidence, case-study, creative-intelligence]
       "Visual embedding coverage: 51/448 ads are video (has_visual=true). 406 ads have no embedding. All cluster analysis applies only to the 51-ad video subset.",
       "Image subset (99 ads): INSUFFICIENT EVIDENCE — visual data unavailable for static images. Text-only signals apply.",
       "Unset media_type (298 ads): treated as text-only; no visual classification possible.",
-      "performance_score available for 292/448 ads. Null scores indicate insufficient run time or GetHookd data gap.",
+      "performance_score available for 292/448 ads. Null scores typically indicate a GetHookd data-capture gap or a date range outside the panel window — not zero conversions. A 47-day active run with null score is the strongest success signal in the corpus: direct-response brands kill losers fast and no operator sustains 47 days of spend on a true zero.",
       "CTA type: 439/448 ads use SHOP_NOW. 9 use LEARN_MORE (all editorial/expert-comparison format).",
       "Mother's Day BOGO burst (Apr 24-28): ~120+ near-identical ads in 5 days dominate recency window. Recency-weighted analysis would overweight this event; all counts below are raw frequency across the full corpus."
     ]
@@ -347,9 +349,13 @@ These are phrases that appear verbatim in the corpus and have been used as hooks
 
 6. **Do not adopt the "color-adapting formula" mechanism claim without a differentiated angle.** 12x "The viral skin-tone adapting foundation" + ~50 mechanism body copy references = [BeautyBrand-A] has burned this claim into the market at scale. Any competitor entering with the same mechanism claim fights [BeautyBrand-A]'s established position. The steal value is in the hook scaffolds (A2, A4), not the mechanism claim itself.
 
+> **Standalone rule for any competitor in this market:** **Steal the hook scaffolds (A2, A4, A7); do not steal the mechanism claim.** The "color-adapting formula" is burned into the market at impression saturation; a competitor entering with the same mechanism fights an entrenched position with zero differentiation. Hook structure is portable. Mechanism IP is not — once it's saturated, it belongs to whoever scaled it first.
+
 ---
 
 ## Synthesis: What This Run Reveals That Morning's Didn't
+
+> **Standard text-based ad spy tools report this competitor as 51 distinct video ads. Temporal visual embeddings reveal 14–15 underlying productions. The 36+ row delta is the entire moat — and every finding below depends on it.**
 
 ### Finding 1: The video library is 14-15 concepts, not 51 (or 35)
 
