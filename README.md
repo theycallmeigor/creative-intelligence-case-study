@@ -42,6 +42,20 @@ You want to evaluate systems judgment: cross-vendor integration, production data
 
 ---
 
+## Later work: testing ad signals against real orders
+
+*June–November 2026, a direct-to-consumer supplement brand. Separate engagement and dataset from the case study above. Client anonymized.*
+
+- **Click-through rate did not predict winners.** Of 178 ads with at least $300 in spend, 59 had a clear good or bad outcome and a clean start date. The good and bad ads had nearly the same click-through rate (3.4% vs. 3.5%).
+- **Cost per checkout started was the best early signal.** Over an ad's first three days it separated good from bad at 0.78 (0.5 is a coin flip, 1.0 is perfect). As a single pass/fail rule it reached only 67% balanced accuracy, so it flags ads for review and does not kill them.
+- **No single visual feature reliably picked winners.** Across 623 ad images, none held up after controlling for campaign, ad set and launch date.
+- **Platform-reported purchases ran 1.3× observed orders.** On 18 of the good ads, Meta reported 1,119 purchases against 851 orders in the site's own tracking.
+- **Remaking a winner did worse than testing new concepts.** Among funded cold-audience images, 5 of 13 remakes lost, against 8 of 65 other concepts.
+
+These are observational results from one brand, not controlled experiments.
+
+---
+
 ## Honest economics
 
 | Item | Cost per brand-run |
