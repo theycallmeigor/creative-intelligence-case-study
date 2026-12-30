@@ -34,7 +34,7 @@ You want to evaluate systems judgment: cross-vendor integration, production data
 
 ## What this repo is meant to prove about the builder
 
-- **Cross-system integration under real constraints.** Composing four different embedding spaces (768d Gemini text+multimodal, 512d Marengo video, 1024d Voyage image, 1024d Cohere LP) at query time. Cross-DB joins via Postgres FDW between two sibling Postgres stacks on different hosts. Federation-vs-ETL judgment calls made on the basis of data-freshness needs.
+- **Cross-system integration under real constraints.** Two embedding spaces populated (768d Gemini text+multimodal, 512d Marengo video) and two more designed but not yet populated (1024d Voyage image, 1024d Cohere LP). The cross-database landing-page integration is about 20% built, with the Postgres FDW vs. ETL trade-off worked through in `04-roadmap.md` §1.
 - **Production data hygiene as engineering work, not architecture work.** Orphaned foreign keys, storage layout mismatches between Drive and Supabase, embedding-text drift triggers, dead indexes — surfaced in production and closed with constraints, triggers, and validation checks. The architecture diagram doesn't show this layer; the system wouldn't be operator-trustworthy without it. See §3.5 of `01`.
 - **Eval discipline.** Embedding-drift monitoring with weekly recall@10 measurements against a 49-pair hand-curated benchmark, plus an `INSUFFICIENT_EVIDENCE` discipline at the LLM-extraction layer that prevents the brief from being confident-but-wrong.
 - **Cost engineering at useful scale.** Sonnet/Opus model split for ~10× cost reduction with no measurable quality loss. Honest discussion of when *not* to use the split (corpora < ~50 ads).
