@@ -291,4 +291,4 @@ Competitive offense (what's the market doing) and pre-launch defense (what shoul
 | **Total per brand-run** | **~$3** |
 | Wall-clock time | ~2 hours (Marengo + Whisper queue-wait dominates) |
 
-Baseline comparison: senior creative strategist charges $5K–$15K per competitive audit and takes 1–2 weeks. Cost compression: **2,000–5,000×.** Two months of build, one delivered client engagement.
+Baseline comparison: senior creative strategist charges $5K–$15K per competitive audit and takes 1–2 weeks. Cost compression: **roughly 1,700–5,000×, on API cost alone.** Two months of build, one delivered client engagement.

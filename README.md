@@ -1,8 +1,8 @@
 # Creative Intelligence Pipeline — Case Study
 
-> A delivered client engagement: a multi-vendor embedding stack + a marketing-frameworks layer that turns a competitor's public Meta ad library into a decision-grade creative strategy brief. Two brands processed end-to-end (n=448, n=50; total 507 ads). Multi-tenant architecture currently managing 4 active + 1 paused brand tenants, 1,087 ads under management, with 247 winner alerts dispatched in a single 24-hour cycle. Built solo for a paying operator over ~2 months.
+> A delivered client engagement: a multi-vendor embedding stack + a marketing-frameworks layer that turns a competitor's public Meta ad library into a decision-grade creative strategy brief. Two brands processed end-to-end (n=448, n=50; 507 ads ingested, 498 analyzed after removing 9 out-of-category ads). As of May 2026, the multi-tenant architecture managed 4 active + 1 paused brand tenants and 1,087 ads, with 247 winner alerts dispatched in a single 24-hour cycle. Built solo for a paying operator over ~2 months.
 >
-> Output is a 10-section strategist's brief — the deliverable a senior creative strategist charges $5,000–$15,000 for and takes 1–2 weeks to produce. Pipeline produces it in ~2 hours of wall-clock time at ~$3 of API cost. Cost compression: **2,000–5,000×**.
+> Output is a 10-section strategist's brief — the deliverable a senior creative strategist charges $5,000–$15,000 for and takes 1–2 weeks to produce. Pipeline produces it in ~2 hours of wall-clock time at ~$3 of API cost. Cost compression: **roughly 1,700–5,000×, on API cost alone**.
 
 > **Standard text-based ad spy tools report 51 distinct ads; temporal video embeddings reveal 14–15 underlying productions. That gap is the entire moat.**
 
@@ -50,7 +50,7 @@ You want to evaluate systems judgment: cross-vendor integration, production data
 | Wall-clock time | ~2 hours |
 | Build time | ~2 months solo |
 | Baseline (senior strategist) | $5K–$15K / 1–2 weeks |
-| **Cost compression** | **2,000–5,000×** |
+| **Cost compression (API cost only)** | **~1,700–5,000×** |
 
 Full breakdown in [`01-creative-intelligence-architecture.md`](01-creative-intelligence-architecture.md) §12.
 
